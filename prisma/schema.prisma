@@ -1,0 +1,538 @@
+// Prisma Schema for ClassOrbit Multi-Tenant SaaS
+// Supports SQLite for instant portable execution and PostgreSQL for cloud deployment
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id                 String             @id @default(uuid())
+  name               String
+  code               String             @unique
+  slug               String             @unique
+  logoUrl            String?
+  coverUrl           String?
+  address            String?
+  phone              String?
+  email              String?
+  currency           String             @default("INR") // e.g. INR, USD
+  currencySymbol     String             @default("₹")
+  subscriptionStatus String             @default("ACTIVE") // ACTIVE, TRIAL, SUSPENDED
+  activationStatus   String             @default("PENDING_APPROVAL") // PENDING_APPROVAL, ACTIVE, SUSPENDED, REVOKED
+  hardwareId         String?
+  licenseKey         String?
+  licenseExpiresAt   DateTime?
+  maxStudents        Int                @default(1000)
+  superAdminApproved Boolean            @default(false)
+  approvedAt         DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  users              User[]
+  sessions           AcademicSession[]
+  classes            Class[]
+  sections           Section[]
+  students           Student[]
+  enrollments        StudentEnrollment[]
+  feeCategories      FeeCategory[]
+  feeStructures      FeeStructure[]
+  feeObligations     StudentFeeObligation[]
+  payments           Payment[]
+  receipts           Receipt[]
+  importBatches      ImportBatch[]
+  auditLogs          AuditLog[]
+  subscriptions      Subscription[]
+  advanceCredits     StudentCredit[]
+  feeOverrides       StudentFeeOverride[]
+  feeStructureVersions FeeStructureVersion[]
+  bulkFeeAdjustments BulkFeeAdjustment[]
+}
+
+model User {
+  id           String    @id @default(uuid())
+  tenantId     String?
+  email        String    @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         String    @default("TEACHER") // SUPER_ADMIN, PRINCIPAL, ACCOUNTANT, TEACHER, STUDENT
+  status       String    @default("ACTIVE")  // ACTIVE, INACTIVE, SUSPENDED
+  avatarUrl    String?
+  isDeleted    Boolean   @default(false)
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  tenant       Tenant?   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  payments     Payment[] @relation("CollectedBy")
+  importBatches ImportBatch[]
+  auditLogs    AuditLog[]
+  student      Student?
+  feeStructureVersions FeeStructureVersion[]
+  bulkAdjustments BulkFeeAdjustment[]
+  cancelledObligations StudentFeeObligation[] @relation("ObligationCancelledBy")
+
+  @@index([tenantId])
+  @@index([email])
+}
+
+model AcademicSession {
+  id          String              @id @default(uuid())
+  tenantId    String
+  name        String              // e.g. "2025-2026"
+  startDate   DateTime
+  endDate     DateTime
+  isCurrent   Boolean             @default(false)
+  status      String              @default("ACTIVE") // ACTIVE, CLOSED
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  tenant      Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  enrollments StudentEnrollment[]
+  structures  FeeStructure[]
+  obligations StudentFeeObligation[]
+  payments    Payment[]
+  feeOverrides StudentFeeOverride[]
+  bulkAdjustments BulkFeeAdjustment[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model Class {
+  id           String              @id @default(uuid())
+  tenantId     String
+  name         String              // e.g. "Class 10"
+  code         String?             // e.g. "C10"
+  displayOrder Int                 @default(0)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  tenant       Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  sections     Section[]
+  enrollments  StudentEnrollment[]
+  structures   FeeStructure[]
+  bulkAdjustments BulkFeeAdjustment[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model Section {
+  id          String              @id @default(uuid())
+  tenantId    String
+  classId     String
+  name        String              // e.g. "A", "B", "Rose"
+  capacity    Int                 @default(40)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  tenant      Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  class       Class               @relation(fields: [classId], references: [id], onDelete: Cascade)
+  enrollments StudentEnrollment[]
+  bulkAdjustments BulkFeeAdjustment[]
+
+  @@unique([classId, name])
+  @@index([tenantId])
+}
+
+model Student {
+  id              String              @id @default(uuid())
+  tenantId        String
+  userId          String?             @unique
+  admissionNumber String
+  admissionDate   DateTime            @default(now())
+  name            String
+  fatherName      String
+  motherName      String?
+  dob             DateTime?
+  gender          String?             // MALE, FEMALE, OTHER
+  mobile          String              // stored strictly as string
+  address         String
+  commuteMethod   String              @default("SELF") // SELF, WALK, SCHOOL_BUS, VAN, AUTO, PRIVATE
+  transportStop   String?
+  transportFee    Float?              @default(0.0)
+  avatarUrl       String?
+  status          String              @default("ACTIVE") // ACTIVE, ARCHIVED, ALUMNI
+  isDeleted       Boolean             @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  tenant          Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user            User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  enrollments     StudentEnrollment[]
+  obligations     StudentFeeObligation[]
+  payments        Payment[]
+  advanceCredits  StudentCredit[]
+  feeOverrides    StudentFeeOverride[]
+
+  @@unique([tenantId, admissionNumber])
+  @@index([tenantId])
+  @@index([mobile])
+}
+
+model StudentEnrollment {
+  id          String          @id @default(uuid())
+  tenantId    String
+  studentId   String
+  sessionId   String
+  classId     String
+  sectionId   String
+  rollNumber  String?
+  status      String          @default("ACTIVE") // ACTIVE, PROMOTED, TRANSFERRED, ARCHIVED
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  tenant      Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student     Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  session     AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  class       Class           @relation(fields: [classId], references: [id], onDelete: Cascade)
+  section     Section         @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, sessionId, studentId])
+  @@index([tenantId])
+  @@index([sessionId, classId, sectionId])
+}
+
+model FeeCategory {
+  id          String             @id @default(uuid())
+  tenantId    String
+  name        String             // e.g. "Tuition Fee", "Admission Fee", "Annual Charges"
+  description String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  tenant      Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  items       FeeStructureItem[]
+  overrides   StudentFeeOverride[]
+  obligations StudentFeeObligation[]
+  bulkAdjustments BulkFeeAdjustment[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model FeeStructure {
+  id          String                 @id @default(uuid())
+  tenantId    String
+  sessionId   String
+  classId     String
+  name        String                 // e.g. "Class 10 Regular Session 2025-26"
+  totalAmount Float                  @default(0.0)
+  dueDay      Int                    @default(10) // Day of month or deadline
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+
+  tenant      Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  session     AcademicSession        @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  class       Class                  @relation(fields: [classId], references: [id], onDelete: Cascade)
+  items       FeeStructureItem[]
+  versions    FeeStructureVersion[]
+  obligations StudentFeeObligation[]
+
+  @@index([tenantId])
+  @@index([sessionId, classId])
+}
+
+model FeeStructureVersion {
+  id              String                 @id @default(uuid())
+  tenantId        String
+  structureId     String
+  versionNumber   Int                    @default(1)
+  status          String                 @default("ACTIVE") // DRAFT, ACTIVE, SUPERSEDED, ARCHIVED
+  effectiveFrom   DateTime               @default(now())
+  effectiveTo     DateTime?
+  totalAmount     Float                  @default(0.0)
+  changeReason    String?
+  createdByUserId String?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+
+  tenant          Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  structure       FeeStructure           @relation(fields: [structureId], references: [id], onDelete: Cascade)
+  createdByUser   User?                  @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  items           FeeStructureItem[]
+  obligations     StudentFeeObligation[]
+
+  @@unique([structureId, versionNumber])
+  @@index([tenantId])
+  @@index([structureId, status])
+}
+
+model FeeStructureItem {
+  id          String               @id @default(uuid())
+  structureId String
+  versionId   String?
+  categoryId  String
+  amount      Float
+  frequency   String               @default("MONTHLY") // ONE_TIME, MONTHLY, QUARTERLY, ANNUAL
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  structure   FeeStructure         @relation(fields: [structureId], references: [id], onDelete: Cascade)
+  version     FeeStructureVersion? @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  category    FeeCategory          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([structureId])
+  @@index([versionId])
+}
+
+model StudentFeeObligation {
+  id                 String              @id @default(uuid())
+  tenantId           String
+  studentId          String
+  sessionId          String
+  structureId        String?
+  structureVersionId String?
+  obligationType     String              @default("REGULAR") // REGULAR, MANUAL_CHARGE
+  chargeTitle        String?             // e.g. "Examination Fee", "ID Card Replacement"
+  chargeType         String?             @default("ONE_TIME") // ONE_TIME, RECURRING
+  categoryId         String?
+  referenceNumber    String?
+  dueDate            DateTime?
+  notes              String?
+  campaignId         String?
+  isCancelled        Boolean             @default(false)
+  cancelledAt        DateTime?
+  cancellationReason String?
+  cancelledByUserId  String?
+  baseAmount         Float
+  discountAmount     Float               @default(0.0)
+  concessionReason   String?
+  netPayable         Float
+  paidAmount         Float               @default(0.0)
+  balanceAmount      Float
+  transportAmount    Float               @default(0.0)
+  feeMonth           String?             // e.g. "April", "May", "April-May", "Annual", "November"
+  status             String              @default("UNPAID") // UNPAID, PARTIAL, PAID, OVERDUE, CANCELLED
+  itemsJson          String?             // Snapshot of assessed fee line items
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student            Student             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  session            AcademicSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  structure          FeeStructure?       @relation(fields: [structureId], references: [id], onDelete: Cascade)
+  structureVersion   FeeStructureVersion? @relation(fields: [structureVersionId], references: [id], onDelete: SetNull)
+  category           FeeCategory?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  campaign           BulkFeeAdjustment?  @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  cancelledByUser    User?               @relation("ObligationCancelledBy", fields: [cancelledByUserId], references: [id], onDelete: SetNull)
+  allocations        PaymentAllocation[]
+  creditAllocations  CreditAllocation[]
+
+  @@index([tenantId])
+  @@index([studentId, sessionId])
+  @@index([campaignId])
+  @@index([obligationType])
+}
+
+model BulkFeeAdjustment {
+  id                  String                 @id @default(uuid())
+  tenantId            String
+  sessionId           String
+  classId             String?
+  sectionId           String?
+  title               String                 // e.g. "Annual Examination Fee 2026"
+  categoryId          String?
+  amount              Float
+  chargeType          String                 @default("ONE_TIME") // ONE_TIME, RECURRING
+  feeMonth            String?                // e.g. "November", "Term 1"
+  dueDate             DateTime?
+  description         String?
+  referenceNumber     String?
+  targetCount         Int                    @default(0)
+  appliedCount        Int                    @default(0)
+  skippedCount        Int                    @default(0)
+  failedCount         Int                    @default(0)
+  totalExpectedAmount Float                  @default(0.0)
+  resultsJson         String?                // Audit array of student outcomes
+  createdByUserId     String?
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+
+  tenant              Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  session             AcademicSession        @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  class               Class?                 @relation(fields: [classId], references: [id], onDelete: SetNull)
+  section             Section?               @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  category            FeeCategory?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdByUser       User?                  @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  obligations         StudentFeeObligation[]
+
+  @@index([tenantId])
+  @@index([sessionId])
+  @@index([classId])
+}
+
+model Payment {
+  id                String              @id @default(uuid())
+  tenantId          String
+  studentId         String
+  sessionId         String
+  receiptNumber     String              @unique
+  amount            Float
+  feeMonth          String?             // e.g. "April", "May", "April-May", "Annual"
+  paymentMethod     String              // CASH, UPI, BANK_TRANSFER, CHEQUE
+  transactionRef    String?             // e.g. UPI Ref, Cheque Number
+  notes             String?
+  collectedByUserId String
+  paidAt            DateTime            @default(now())
+  createdAt         DateTime            @default(now())
+
+  tenant            Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student           Student             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  session           AcademicSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  collectedBy       User                @relation("CollectedBy", fields: [collectedByUserId], references: [id])
+  allocations       PaymentAllocation[]
+  receipt           Receipt?
+  advanceCredits    StudentCredit[]
+
+  @@index([tenantId])
+  @@index([studentId])
+  @@index([paidAt])
+}
+
+model PaymentAllocation {
+  id              String               @id @default(uuid())
+  paymentId       String
+  obligationId    String
+  allocatedAmount Float
+  createdAt       DateTime             @default(now())
+
+  payment         Payment              @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  obligation      StudentFeeObligation @relation(fields: [obligationId], references: [id], onDelete: Cascade)
+
+  @@index([paymentId])
+  @@index([obligationId])
+}
+
+model Receipt {
+  id            String   @id @default(uuid())
+  tenantId      String
+  paymentId     String   @unique
+  receiptNumber String   @unique
+  metadataJson  String?  // Snapshots of student name, class, section, line items at payment time
+  issuedAt      DateTime @default(now())
+  issuedBy      String?
+
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  payment       Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+model ImportBatch {
+  id                String   @id @default(uuid())
+  tenantId          String
+  fileName          String
+  totalRows         Int
+  successfulRows    Int
+  failedRows        Int
+  status            String   @default("COMPLETED") // PENDING, PROCESSING, COMPLETED, FAILED
+  errorsJson        String?  // Array of error records with row index, column, error reason
+  importedByUserId  String
+  createdAt         DateTime @default(now())
+
+  tenant            Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  importedBy        User     @relation(fields: [importedByUserId], references: [id])
+
+  @@index([tenantId])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  tenantId   String
+  userId     String?
+  action     String   // CREATE, UPDATE, DELETE, IMPORT, PAYMENT, LOGIN
+  entityType String   // STUDENT, PAYMENT, FEE, USER, SESSION
+  entityId   String?
+  detailsJson String?
+  createdAt  DateTime @default(now())
+
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
+  @@index([entityType, entityId])
+}
+
+model Subscription {
+  id        String   @id @default(uuid())
+  tenantId  String
+  planName  String   @default("ENTERPRISE_PRO")
+  status    String   @default("ACTIVE")
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+model StudentCredit {
+  id             String             @id @default(uuid())
+  tenantId       String
+  studentId      String
+  paymentId      String?
+  amount         Float
+  utilizedAmount Float              @default(0.0)
+  balanceAmount  Float
+  status         String             @default("ACTIVE") // ACTIVE, FULLY_UTILIZED, REVERSED
+  description    String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  tenant         Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student        Student            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  payment        Payment?           @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  allocations    CreditAllocation[]
+
+  @@index([tenantId])
+  @@index([studentId])
+  @@index([status])
+}
+
+model CreditAllocation {
+  id              String               @id @default(uuid())
+  creditId        String
+  obligationId    String
+  allocatedAmount Float
+  createdAt       DateTime             @default(now())
+
+  credit          StudentCredit        @relation(fields: [creditId], references: [id], onDelete: Cascade)
+  obligation      StudentFeeObligation @relation(fields: [obligationId], references: [id], onDelete: Cascade)
+
+  @@index([creditId])
+  @@index([obligationId])
+}
+
+model StudentFeeOverride {
+  id            String          @id @default(uuid())
+  tenantId      String
+  studentId     String
+  sessionId     String
+  categoryId    String
+  overrideType  String          @default("CUSTOM_AMOUNT") // CUSTOM_AMOUNT, EXEMPTION, ADDITIONAL_FEE
+  amount        Float           @default(0.0)
+  frequency     String          @default("MONTHLY") // MONTHLY, QUARTERLY, ANNUAL, ONE_TIME
+  effectiveFrom DateTime        @default(now())
+  effectiveTo   DateTime?
+  reason        String?
+  isActive      Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  tenant        Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student       Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  session       AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  category      FeeCategory     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([studentId, sessionId])
+  @@index([categoryId])
+}

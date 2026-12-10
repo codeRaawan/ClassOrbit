@@ -1,0 +1,150 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #2563EB;
+  --navy: #102B50;
+  --secondary: #3B82F6;
+  --light-blue: #EFF6FF;
+  --app-bg: #F8FAFC;
+  --card-bg: #FFFFFF;
+  --text-main: #172554;
+  --text-muted: #64748B;
+  --success: #16A34A;
+  --danger: #DC2626;
+  --border: #E2E8F0;
+}
+
+body {
+  background-color: var(--app-bg);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Excel Spreadsheet Table Styles */
+.excel-grid {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.excel-grid th {
+  background-color: #F8FAFC;
+  border-bottom: 1px solid #CBD5E1;
+  border-right: 1px solid #E2E8F0;
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  color: #475569;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.excel-grid td {
+  border-bottom: 1px solid #F1F5F9;
+  border-right: 1px solid #F1F5F9;
+  background-color: #FFFFFF;
+  font-size: 0.84rem;
+  color: #172554;
+}
+
+.excel-grid tr:hover td {
+  background-color: #F8FAFC;
+}
+
+.excel-grid td.editable:hover {
+  background-color: #EFF6FF;
+  cursor: cell;
+}
+
+.excel-grid td.editing {
+  padding: 0 !important;
+  background-color: #FFFFFF;
+  outline: 2px solid #2563EB;
+}
+
+/* Custom Slim Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Print Styles for Receipts, Reports, and Spreadsheets */
+@media print {
+  /* Hide sidebar navigation, top header, buttons and decorative overlays */
+  aside,
+  header,
+  nav,
+  .no-print,
+  button:not(.allow-print) {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: #0f172a !important;
+    font-size: 11pt !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Make sure main content container takes full printable width */
+  main, .flex-1 {
+    margin: 0 !important;
+    padding: 10mm !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Clean table printing */
+  .excel-grid-container {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .excel-grid, table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  .excel-grid th, .excel-grid td, table th, table td {
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    padding: 6px 10px !important;
+  }
+
+  /* If printing an active receipt modal directly */
+  body.printing-receipt .fixed.inset-0 {
+    position: static !important;
+    background: white !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+  }
+
+  body.printing-receipt #printable-receipt {
+    position: static !important;
+    width: 100% !important;
+    padding: 10mm !important;
+    background: white !important;
+    border: none !important;
+  }
+
+  tr, .card {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}

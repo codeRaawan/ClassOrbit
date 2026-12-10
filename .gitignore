@@ -1,0 +1,40 @@
+# Dependencies
+node_modules
+/.pnp
+.pnp.js
+
+# Production build outputs
+.next/
+out/
+build/
+dist/
+release-installer/
+
+# Next.js telemetry & cache
+.next/cache/
+tsconfig.tsbuildinfo
+
+# Local databases
+*.db
+*.db-journal
+*.sqlite
+
+# Application config & licenses
+classorbit.config.json
+School_Activation_Request*.json
+
+# Master Super Admin Private Key (MUST NEVER BE DISTRIBUTED)
+scripts/*private_key*.pem
+*master_private_key*.pem
+
+# Environment variables
+.env
+.env*.local
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.system_generated/

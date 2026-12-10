@@ -1,0 +1,102 @@
+{
+  "name": "classorbit",
+  "version": "1.0.0",
+  "description": "ClassOrbit — School & Coaching Institutional Management System",
+  "author": "ClassOrbit Enterprise",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "electron . --dev",
+    "build": "next build",
+    "start": "next start -p 3456",
+    "lint": "next lint",
+    "desktop": "electron .",
+    "desktop:dev": "electron . --dev",
+    "desktop:prod": "npm run build && electron .",
+    "web:dev": "next dev -p 3456",
+    "web:start": "next start -p 3456",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:dir": "npm run build && electron-builder --dir",
+    "superadmin": "node cloud-admin/server.mjs",
+    "db:push": "prisma db push",
+    "db:seed": "node scripts/seed.mjs",
+    "test": "node --test test/**/*.test.mjs"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "@tanstack/react-table": "^8.20.5",
+    "bcryptjs": "^2.4.3",
+    "clsx": "^2.1.1",
+    "date-fns": "^3.6.0",
+    "framer-motion": "^11.11.17",
+    "jose": "^5.9.6",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.460.0",
+    "next": "^14.2.18",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-hook-form": "^7.53.2",
+    "recharts": "^2.13.3",
+    "tailwind-merge": "^2.5.4",
+    "xlsx": "^0.18.5",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/node": "^20.17.6",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "autoprefixer": "^10.4.20",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "postcss": "^8.4.49",
+    "prisma": "^5.22.0",
+    "tailwindcss": "^3.4.15",
+    "typescript": "^5.6.3"
+  },
+  "build": {
+    "appId": "com.classorbit.desktop",
+    "productName": "ClassOrbit",
+    "copyright": "Copyright © 2026 ClassOrbit",
+    "asar": false,
+    "directories": {
+      "output": "release-installer"
+    },
+    "files": [
+      ".next/**/*",
+      "electron/**/*",
+      "public/**/*",
+      "prisma/**/*",
+      "src/**/*",
+      "package.json",
+      "node_modules/**/*",
+      "!cloud-admin/**",
+      "!scripts/superadmin_master_private_key.pem",
+      "!scripts/superadmin-license.mjs",
+      "!test/**",
+      "!*.log",
+      "!*.orbitbackup",
+      "!School_Activation_Request_*.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "public/favicon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ClassOrbit",
+      "uninstallDisplayName": "ClassOrbit — School & Coaching Management System"
+    }
+  }
+}

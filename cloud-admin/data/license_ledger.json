@@ -1,0 +1,67 @@
+[
+  {
+    "licenseVersion": "1.0",
+    "schoolCode": "OXFORD-ACADEMY",
+    "schoolName": "Oxford International Academy",
+    "hardwareId": "HW-TEST-0001-2222-3333",
+    "plan": "ENTERPRISE",
+    "maxStudents": 3500,
+    "validUntil": "PERPETUAL",
+    "issuedAt": "2026-11-21T15:31:40.106Z",
+    "licenseId": "LIC-3OAB6IH",
+    "licenseKey": "ORBIT-LIC-v1:eyJsaWNlbnNlVmVyc2lvbiI6IjEuMCIsInNjaG9vbENvZGUiOiJPWEZPUkQtQUNBREVNWSIsInNjaG9vbE5hbWUiOiJPeGZvcmQgSW50ZXJuYXRpb25hbCBBY2FkZW15IiwiaGFyZHdhcmVJZCI6IkhXLVRFU1QtMDAwMS0yMjIyLTMzMzMiLCJwbGFuIjoiRU5URVJQUklTRSIsIm1heFN0dWRlbnRzIjozNTAwLCJ2YWxpZFVudGlsIjoiUEVSUEVUVUFMIiwiaXNzdWVkQXQiOiIyMDI2LTExLTIxVDE1OjMxOjQwLjEwNloiLCJsaWNlbnNlSWQiOiJMSUMtM09BQjZJSCJ9:2GdY74GC0S/DswOc7fFnjMTTTA0QpHkfoeC9B1m4dLAuohOI/Wkw4ak6EpHw/vDrLNZSm2mp7XoGXOBj4mKMCQ==",
+    "generatedAt": "2026-11-21T15:31:40.109Z"
+  },
+  {
+    "licenseVersion": "1.0",
+    "schoolCode": "AMS",
+    "schoolName": "Anand Marga",
+    "hardwareId": "HW-B20E-8367-3979-702C",
+    "plan": "LIFETIME",
+    "maxStudents": 5000,
+    "validUntil": "PERPETUAL",
+    "issuedAt": "2026-11-21T15:34:19.191Z",
+    "licenseId": "LIC-BY05G4H",
+    "licenseKey": "ORBIT-LIC-v1:eyJsaWNlbnNlVmVyc2lvbiI6IjEuMCIsInNjaG9vbENvZGUiOiJBTVMiLCJzY2hvb2xOYW1lIjoiQW5hbmQgTWFyZ2EiLCJoYXJkd2FyZUlkIjoiSFctQjIwRS04MzY3LTM5NzktNzAyQyIsInBsYW4iOiJMSUZFVElNRSIsIm1heFN0dWRlbnRzIjo1MDAwLCJ2YWxpZFVudGlsIjoiUEVSUEVUVUFMIiwiaXNzdWVkQXQiOiIyMDI2LTExLTIxVDE1OjM0OjE5LjE5MVoiLCJsaWNlbnNlSWQiOiJMSUMtQlkwNUc0SCJ9:B89k42F5vfGB4XnxoilQlNqmSDEsEltdsf++T3cifMO+yGYYuQXj0W88LAUCLeNlO6dWA/jRznUfMg71tUgcAg==",
+    "generatedAt": "2026-11-21T15:34:19.194Z"
+  },
+  {
+    "licenseVersion": "1.0",
+    "schoolCode": "AMS",
+    "schoolName": "ANAND MARGA",
+    "hardwareId": "HW-B20E-8367-3979-702C",
+    "plan": "LIFETIME",
+    "maxStudents": 5000,
+    "validUntil": "PERPETUAL",
+    "issuedAt": "2026-11-21T17:15:41.464Z",
+    "licenseId": "LIC-6SYB14H",
+    "licenseKey": "ORBIT-LIC-v1:eyJsaWNlbnNlVmVyc2lvbiI6IjEuMCIsInNjaG9vbENvZGUiOiJBTVMiLCJzY2hvb2xOYW1lIjoiQU5BTkQgTUFSR0EiLCJoYXJkd2FyZUlkIjoiSFctQjIwRS04MzY3LTM5NzktNzAyQyIsInBsYW4iOiJMSUZFVElNRSIsIm1heFN0dWRlbnRzIjo1MDAwLCJ2YWxpZFVudGlsIjoiUEVSUEVUVUFMIiwiaXNzdWVkQXQiOiIyMDI2LTExLTIxVDE3OjE1OjQxLjQ2NFoiLCJsaWNlbnNlSWQiOiJMSUMtNlNZQjE0SCJ9:AUOnqtBXRUcUn23jsXaBX1Ia494zLR4VctICscCKr+k5w3FHvw+brLPsP/urTcAvgEtIl68rYZTSvMey2tsoBQ==",
+    "generatedAt": "2026-11-21T17:15:41.468Z"
+  },
+  {
+    "licenseVersion": "1.0",
+    "schoolCode": "AMS-SCH",
+    "schoolName": "ANAND MARGA SCHOOL",
+    "hardwareId": "HW-B20E-8367-3979-702C",
+    "plan": "LIFETIME",
+    "maxStudents": 5000,
+    "validUntil": "PERPETUAL",
+    "issuedAt": "2026-11-21T17:46:03.112Z",
+    "licenseId": "LIC-IRUW8D3",
+    "licenseKey": "ORBIT-LIC-v1:eyJsaWNlbnNlVmVyc2lvbiI6IjEuMCIsInNjaG9vbENvZGUiOiJBTVMtU0NIIiwic2Nob29sTmFtZSI6IkFOQU5EIE1BUkdBIFNDSE9PTCIsImhhcmR3YXJlSWQiOiJIVy1CMjBFLTgzNjctMzk3OS03MDJDIiwicGxhbiI6IkxJRkVUSU1FIiwibWF4U3R1ZGVudHMiOjUwMDAsInZhbGlkVW50aWwiOiJQRVJQRVRVQUwiLCJpc3N1ZWRBdCI6IjIwMjYtMTEtMjFUMTc6NDY6MDMuMTEyWiIsImxpY2Vuc2VJZCI6IkxJQy1JUlVXOEQzIn0=:7qnYCcE0+ZPyxXoeo1FnTkkJJpJBP6ew+pKrRVW/Wv0+caoWbzYPx9HiIjuYz26B/rX9tckzuQqvATwarLALCQ==",
+    "generatedAt": "2026-11-21T17:46:03.117Z"
+  },
+  {
+    "licenseVersion": "1.0",
+    "schoolCode": "AMS-SCH",
+    "schoolName": "ANAND MARGA SCHOOL",
+    "hardwareId": "HW-B20E-8367-3979-702C",
+    "plan": "ENTERPRISE",
+    "maxStudents": 5000,
+    "validUntil": "2027-11-21T17:46:21.373Z",
+    "issuedAt": "2026-11-21T17:46:21.381Z",
+    "licenseId": "LIC-AUI03XS",
+    "licenseKey": "ORBIT-LIC-v1:eyJsaWNlbnNlVmVyc2lvbiI6IjEuMCIsInNjaG9vbENvZGUiOiJBTVMtU0NIIiwic2Nob29sTmFtZSI6IkFOQU5EIE1BUkdBIFNDSE9PTCIsImhhcmR3YXJlSWQiOiJIVy1CMjBFLTgzNjctMzk3OS03MDJDIiwicGxhbiI6IkVOVEVSUFJJU0UiLCJtYXhTdHVkZW50cyI6NTAwMCwidmFsaWRVbnRpbCI6IjIwMjctMTEtMjFUMTc6NDY6MjEuMzczWiIsImlzc3VlZEF0IjoiMjAyNi0xMS0yMVQxNzo0NjoyMS4zODFaIiwibGljZW5zZUlkIjoiTElDLUFVSTAzWFMifQ==:1PbykOTHas4EMeLK616Ktd6zwcHKvpoZt8mfJtb0tcXcx6wQWZ44+eoA/QuTCrGcfhOztqce7PJCoBzM/711BQ==",
+    "generatedAt": "2026-11-21T17:46:21.384Z"
+  }
+]

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClassOrbit — Cloud Super Admin Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+
+  <!-- ================= AUTH LOGIN MODAL OVERLAY ================= -->
+  <div id="loginOverlay" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/20">
+          <i data-lucide="shield-check" class="w-8 h-8"></i>
+        </div>
+        <h1 class="text-2xl font-black tracking-tight text-white">ClassOrbit Cloud Authority</h1>
+        <p class="text-xs text-slate-400">Master Super Admin Licensing &amp; School Governance Portal</p>
+      </div>
+
+      <div id="loginError" class="hidden p-3 bg-rose-950/60 border border-rose-500/30 text-rose-300 rounded-xl text-xs flex items-center space-x-2">
+        <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
+        <span id="loginErrorText">Authentication failed</span>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Master Super Admin Email</label>
+          <div class="relative">
+            <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="email" id="loginEmail" required value="admin@classorbit.com" class="w-full pl-10 pr-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Master Passphrase</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="password" id="loginPassword" required value="SuperAdmin@OrbitMaster2026!" class="w-full pl-10 pr-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors">
+          </div>
+        </div>
+
+        <button type="submit" id="loginBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-600/30 transition-all flex items-center justify-center space-x-2">
+          <span>Authenticate Master Session</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+      <div class="pt-4 border-t border-slate-800/80 text-center">
+        <span class="text-[11px] text-slate-500 flex items-center justify-center space-x-1.5">
+          <i data-lucide="key-round" class="w-3.5 h-3.5 text-blue-400"></i>
+          <span>Secured by Ed25519 Master Private Key</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOP NAV HEADER ================= -->
+  <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md">
+          <i data-lucide="shield" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="font-bold text-base text-white tracking-tight">ClassOrbit Cloud Admin</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-950 border border-blue-500/30 text-blue-400">
+              VENDOR AUTHORITY
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 font-mono">Master Key Authority Active</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-4">
+        <div class="hidden md:flex items-center space-x-2 px-3 py-1 bg-slate-900 border border-slate-800 rounded-lg text-xs font-mono text-slate-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Ed25519 Armed</span>
+        </div>
+
+        <button id="logoutBtn" class="flex items-center space-x-1.5 text-xs font-semibold px-3 py-1.5 bg-slate-800 hover:bg-rose-950/60 hover:text-rose-400 border border-slate-700/60 rounded-lg text-slate-300 transition-colors">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTAINER ================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- EXECUTIVE METRICS BAR -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="p-5 bg-slate-900/70 border border-slate-800/80 rounded-2xl space-y-2">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-400">
+          <span>Total Licenses Issued</span>
+          <i data-lucide="award" class="w-4 h-4 text-blue-400"></i>
+        </div>
+        <div id="statTotalLicenses" class="text-3xl font-extrabold text-white">0</div>
+        <div class="text-[11px] text-slate-500 flex items-center space-x-1">
+          <span class="text-emerald-400 font-semibold">Active in ledger</span>
+        </div>
+      </div>
+
+      <div class="p-5 bg-slate-900/70 border border-slate-800/80 rounded-2xl space-y-2">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-400">
+          <span>Pending Approvals</span>
+          <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
+        </div>
+        <div id="statPendingRequests" class="text-3xl font-extrabold text-amber-400">0</div>
+        <div class="text-[11px] text-slate-500">Awaiting Super Admin signature</div>
+      </div>
+
+      <div class="p-5 bg-slate-900/70 border border-slate-800/80 rounded-2xl space-y-2">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-400">
+          <span>Total Student Capacity</span>
+          <i data-lucide="users" class="w-4 h-4 text-indigo-400"></i>
+        </div>
+        <div id="statStudentCapacity" class="text-3xl font-extrabold text-white">0</div>
+        <div class="text-[11px] text-slate-500">Allocated across all schools</div>
+      </div>
+
+      <div class="p-5 bg-slate-900/70 border border-slate-800/80 rounded-2xl space-y-2">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-400">
+          <span>Perpetual / Lifetime</span>
+          <i data-lucide="infinity" class="w-4 h-4 text-emerald-400"></i>
+        </div>
+        <div id="statLifetimeLicenses" class="text-3xl font-extrabold text-emerald-400">0</div>
+        <div class="text-[11px] text-slate-500">Unrestricted validity schools</div>
+      </div>
+    </div>
+
+    <!-- PENDING ACTIVATION INBOX BANNER (Dyanmic) -->
+    <div id="pendingAlertSection" class="hidden p-5 bg-amber-950/40 border border-amber-500/30 rounded-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2 text-amber-400 font-bold text-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+          <span>Incoming School Activation Requests</span>
+        </div>
+        <span id="pendingCountBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">1 pending</span>
+      </div>
+      <div id="pendingListContainer" class="space-y-2 pt-1">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <!-- TABS NAVIGATION -->
+    <div class="flex items-center space-x-2 border-b border-slate-800 pb-3">
+      <button class="tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-md shadow-blue-600/20" data-tab="studio">
+        <span class="flex items-center space-x-2">
+          <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+          <span>License Studio &amp; Approver</span>
+        </span>
+      </button>
+
+      <button class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-900" data-tab="ledger">
+        <span class="flex items-center space-x-2">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>Schools Registry &amp; Ledger</span>
+        </span>
+      </button>
+
+      <button class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-900" data-tab="verifier">
+        <span class="flex items-center space-x-2">
+          <i data-lucide="binary" class="w-3.5 h-3.5"></i>
+          <span>Key Inspector &amp; Verifier</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- ================= TAB 1: LICENSE STUDIO ================= -->
+    <div id="tabContentStudio" class="tab-content space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Form Panel (7 cols) -->
+        <div class="lg:col-span-7 bg-slate-900/80 border border-slate-800 rounded-3xl p-6 sm:p-7 space-y-6">
+          <div class="border-b border-slate-800 pb-4 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-white flex items-center space-x-2">
+                <i data-lucide="key" class="w-4 h-4 text-blue-400"></i>
+                <span>Cryptographic License Authority</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Paste a request token from a school or enter parameters manually to sign a license key.</p>
+            </div>
+            <button type="button" id="clearFormBtn" class="text-xs text-slate-400 hover:text-slate-200 font-semibold">Clear</button>
+          </div>
+
+          <!-- Step 1: Token Input -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+              1. School Activation Request Token (Paste here)
+            </label>
+            <textarea id="tokenInput" rows="3" placeholder="ORBIT-REQ-v1:eyJ2ZXJzaW9uIjoiMS4wIiwic2Nob29sTmFtZSI6..." class="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-blue-500 transition-colors"></textarea>
+            <div class="flex justify-end">
+              <button type="button" id="parseTokenBtn" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-colors">
+                <i data-lucide="scan" class="w-3.5 h-3.5 text-blue-400"></i>
+                <span>Parse Request Token</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Parsed Fields Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-800/80">
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">School Official Name *</label>
+              <input type="text" id="schoolNameInput" placeholder="e.g. Heritage Public School" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-blue-500">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">School Code (Unique) *</label>
+              <input type="text" id="schoolCodeInput" placeholder="e.g. HERITAGE-01" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono uppercase text-white focus:outline-none focus:border-blue-500">
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Hardware Fingerprint (Device Lock) *</label>
+              <input type="text" id="hardwareIdInput" placeholder="e.g. HW-XXXX-XXXX-XXXX-XXXX" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-amber-400 focus:outline-none focus:border-blue-500">
+              <p class="text-[11px] text-slate-500 mt-1">This license will be mathematically locked to this computer. Pass <code class="text-slate-400 font-mono">*</code> for wildcard (any hardware).</p>
+            </div>
+          </div>
+
+          <!-- Tier & Validity Parameters -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-800/80">
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Plan Tier</label>
+              <select id="planTierSelect" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-blue-500">
+                <option value="LIFETIME">LIFETIME (Full Edition)</option>
+                <option value="ENTERPRISE">ENTERPRISE Tier</option>
+                <option value="STANDARD">STANDARD Tier</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Student Capacity</label>
+              <input type="number" id="maxStudentsInput" value="5000" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-blue-500">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">License Validity</label>
+              <select id="validUntilSelect" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-blue-500">
+                <option value="PERPETUAL">PERPETUAL (Lifetime)</option>
+                <option value="365">1 Year (365 Days)</option>
+                <option value="730">2 Years (730 Days)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <div class="pt-2">
+            <button type="button" id="signLicenseBtn" class="w-full py-3 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-600/30 flex items-center justify-center space-x-2 transition-all">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>Sign &amp; Issue Master Cryptographic License</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Output Panel (5 cols) -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 sm:p-7 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+                <i data-lucide="award" class="w-4 h-4 text-emerald-400"></i>
+                <span>Generated License Key</span>
+              </h3>
+              <span id="outputStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">
+                Awaiting Signature
+              </span>
+            </div>
+
+            <div id="outputEmptyPlaceholder" class="p-8 text-center space-y-2 border border-dashed border-slate-800 rounded-2xl">
+              <i data-lucide="cpu" class="w-8 h-8 text-slate-600 mx-auto"></i>
+              <p class="text-xs text-slate-400">Signed license key will appear here after clicking issue.</p>
+            </div>
+
+            <div id="outputResultContainer" class="hidden space-y-4">
+              <div class="relative">
+                <textarea id="outputLicenseKey" readonly rows="5" class="w-full p-3 bg-slate-950 border border-emerald-500/40 rounded-xl text-xs font-mono text-emerald-400 select-all focus:outline-none"></textarea>
+                <button type="button" id="copyKeyBtn" class="absolute right-2.5 bottom-3.5 px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1.5 shadow transition-colors">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span id="copyKeyText">Copy Key</span>
+                </button>
+              </div>
+
+              <!-- Preformatted Client Message -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-400">Ready Customer Notification Email</label>
+                <div class="relative">
+                  <textarea id="outputCustomerEmail" readonly rows="5" class="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-[11px] font-mono text-slate-300 select-all focus:outline-none"></textarea>
+                  <button type="button" id="copyEmailBtn" class="absolute right-2.5 bottom-3.5 px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-colors">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span id="copyEmailText">Copy Message</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================= TAB 2: SCHOOLS LEDGER ================= -->
+    <div id="tabContentLedger" class="tab-content hidden space-y-4">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center space-x-2">
+              <i data-lucide="database" class="w-4 h-4 text-blue-400"></i>
+              <span>Authorized Schools Ledger</span>
+            </h3>
+            <p class="text-xs text-slate-400">Permanent record of all software licenses cryptographically issued by this server.</p>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <input type="text" id="searchLedgerInput" placeholder="Search school, code, hardware..." class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
+            <button id="refreshLedgerBtn" class="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider">
+                <th class="py-2.5 px-3">School Name</th>
+                <th class="py-2.5 px-3">Code</th>
+                <th class="py-2.5 px-3">Bound Hardware</th>
+                <th class="py-2.5 px-3">Tier</th>
+                <th class="py-2.5 px-3">Max Students</th>
+                <th class="py-2.5 px-3">Validity</th>
+                <th class="py-2.5 px-3">Issued Date</th>
+                <th class="py-2.5 px-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody" class="divide-y divide-slate-800/60 text-slate-300 font-mono">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= TAB 3: KEY VERIFIER ================= -->
+    <div id="tabContentVerifier" class="tab-content hidden space-y-6">
+      <div class="max-w-2xl mx-auto bg-slate-900/80 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center space-x-2">
+            <i data-lucide="binary" class="w-4 h-4 text-purple-400"></i>
+            <span>Cryptographic License Verifier &amp; Inspector</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">Paste any license key to mathematically test its Ed25519 signature against the Super Admin public key.</p>
+        </div>
+
+        <div class="space-y-3">
+          <textarea id="verifyKeyInput" rows="4" placeholder="Paste ORBIT-LIC-v1:... here to verify" class="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+
+          <button type="button" id="verifyKeyBtn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-2">
+            <i data-lucide="check-check" class="w-4 h-4"></i>
+            <span>Verify Signature &amp; Decode Payload</span>
+          </button>
+        </div>
+
+        <div id="verifyResultBox" class="hidden p-4 rounded-2xl border space-y-3">
+          <!-- Dynamic result -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= SCRIPTS ================= -->
+  <script src="/app.js"></script>
+</body>
+</html>
